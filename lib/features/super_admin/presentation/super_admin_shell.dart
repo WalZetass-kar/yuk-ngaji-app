@@ -5,6 +5,7 @@ import 'package:yuk_ngaji/features/super_admin/presentation/members_screen.dart'
 import 'package:yuk_ngaji/features/reports/presentation/reports_screen.dart';
 import 'package:yuk_ngaji/features/super_admin/presentation/settings_screen.dart';
 import 'package:yuk_ngaji/features/dashboard/presentation/super_admin_dashboard.dart';
+import 'package:yuk_ngaji/features/monitoring/presentation/monitoring_screen.dart';
 
 class SuperAdminShell extends StatefulWidget {
   const SuperAdminShell({super.key});
@@ -18,6 +19,7 @@ class _SuperAdminShellState extends State<SuperAdminShell> {
 
   final List<Widget> _screens = [
     const SuperAdminDashboard(),
+    const MonitoringScreen(),
     const MembersScreen(),
     const PeriodsScreen(),
     const ReportsScreen(),
@@ -42,6 +44,11 @@ class _SuperAdminShellState extends State<SuperAdminShell> {
             icon: Icon(Icons.home_outlined, color: AppColors.bottomNavInactive),
             selectedIcon: Icon(Icons.home, color: AppColors.bottomNavActive),
             label: 'Beranda',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.monitor_heart_outlined, color: AppColors.bottomNavInactive),
+            selectedIcon: Icon(Icons.monitor_heart, color: AppColors.bottomNavActive),
+            label: 'Monitoring',
           ),
           NavigationDestination(
             icon: Icon(Icons.people_outline, color: AppColors.bottomNavInactive),

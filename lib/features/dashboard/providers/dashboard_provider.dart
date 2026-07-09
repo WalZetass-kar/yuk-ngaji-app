@@ -68,58 +68,51 @@ final adminStatsProvider = FutureProvider<Map<String, int>>((ref) async {
   try {
     final client = Supabase.instance.client;
 
-    final totalResponse = await client
-        .from('users')
-        .select('id')
-        .eq('role', 'user');
-
-    final readyResponse = await client
-        .from('juz_assignments')
-        .select('id')
-        .eq('status', 'siap_mengaji');
-
-    final doneResponse = await client
-        .from('juz_assignments')
-        .select('id')
-        .eq('status', 'selesai');
-
-    final notReadyResponse = await client
-        .from('juz_assignments')
-        .select('id')
-        .eq('status', 'belum_siap');
-
-    final adminResponse = await client
-        .from('users')
-        .select('id')
-        .inFilter('role', ['admin', 'super_admin']);
+    final totalResponse = await client.from('users').select('id').eq('role', 'user');
+    
+    // Status in assignments could be 'belum_siap', 'siap_mengaji', 'selesai', 'pending'
+    final assignments = await client.from('juz_assignments').select('status');
+    
+    int siapMengaji = 0;
+    int selesai = 0;
+    int belumSiap = 0;
+    int pending = 0;
+    
+    for (final item in assignments as List) {
+      final status = item['status'] as String?;
+      if (status == 'selesai' || status == 'disetujui') selesai++;
+      else if (status == 'siap_mengaji') siapMengaji++;
+      else if (status == 'belum_siap') belumSiap++;
+      else if (status == 'pending' || status == 'menunggu_verifikasi') pending++;
+    }
 
     final todayStart = DateTime.now().toUtc().copyWith(hour: 0, minute: 0, second: 0, millisecond: 0).toIso8601String();
     
     final todayUploadsResponse = await client
         .from('juz_assignments')
         .select('id')
-        .eq('status', 'selesai')
+        .inFilter('status', ['selesai', 'disetujui'])
         .gte('completed_at', todayStart);
 
     return {
       'total': totalResponse.length,
-      'admins': adminResponse.length,
-      'siap_mengaji': readyResponse.length,
-      'selesai': doneResponse.length,
-      'belum_selesai': readyResponse.length + notReadyResponse.length,
-      'belum_siap': notReadyResponse.length,
+      'selesai': selesai,
+      'belum_selesai': siapMengaji + belumSiap,
+      'pending': pending,
       'today_uploads': todayUploadsResponse.length,
+      'siap_mengaji': siapMengaji,
+      'belum_siap': belumSiap,
     };
   } catch (e) {
     _logger.e('Error fetching admin stats: $e');
     return {
       'total': 0,
-      'admins': 0,
-      'siap_mengaji': 0,
       'selesai': 0,
       'belum_selesai': 0,
-      'belum_siap': 0,
+      'pending': 0,
       'today_uploads': 0,
+      'siap_mengaji': 0,
+      'belum_siap': 0,
     };
   }
 });
@@ -132,7 +125,7 @@ final adminMemberListProvider = FutureProvider<List<Map<String, dynamic>>>((ref)
         .from('users')
         .select('*, juz_assignments(*)')
         .eq('role', 'user')
-        .order('full_name');
+        .order('name');
 
     return (response as List).map((e) => e as Map<String, dynamic>).toList();
   } catch (e) {
@@ -163,36 +156,51 @@ final latestAnnouncementProvider = Provider<Announcement?>((ref) {
 final weeklyChartDataProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
   try {
     final client = Supabase.instance.client;
-
+    final last7Days = DateTime.now().subtract(const Duration(days: 6)).toUtc().copyWith(hour: 0, minute: 0, second: 0, millisecond: 0);
+    
     final response = await client
         .from('juz_assignments')
-        .select('juz_number, status')
-        .order('juz_number');
-
-    final Map<int, Map<String, int>> weeklyData = {};
-
+        .select('completed_at')
+        .inFilter('status', ['selesai', 'disetujui'])
+        .gte('completed_at', last7Days.toIso8601String())
+        .order('completed_at');
+        
+    final Map<String, int> dailyData = {};
+    for (int i=6; i>=0; i--) {
+      final date = DateTime.now().subtract(Duration(days: i));
+      dailyData['${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}'] = 0;
+    }
+    
     for (final item in response as List) {
-      final week = item['juz_number'] as int;
-      final status = item['status'] as String;
-
-      weeklyData.putIfAbsent(week, () => {'selesai': 0, 'belum_selesai': 0});
-
-      if (status == 'selesai') {
-        weeklyData[week]!['selesai'] = weeklyData[week]!['selesai']! + 1;
-      } else {
-        weeklyData[week]!['belum_selesai'] = weeklyData[week]!['belum_selesai']! + 1;
+      if (item['completed_at'] != null) {
+         final date = DateTime.parse(item['completed_at']).toLocal();
+         final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+         if (dailyData.containsKey(dateStr)) {
+           dailyData[dateStr] = dailyData[dateStr]! + 1;
+         }
       }
     }
-
-    return weeklyData.entries
-        .map((e) => {
-              'week': e.key,
-              'selesai': e.value['selesai'],
-              'belum_selesai': e.value['belum_selesai'],
-            })
-        .toList();
+    
+    return dailyData.entries.map((e) => {'date': e.key, 'count': e.value}).toList();
   } catch (e) {
     _logger.e('Error fetching weekly chart data: $e');
+    return [];
+  }
+});
+
+final recentActivitiesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  try {
+    final client = Supabase.instance.client;
+    final response = await client
+        .from('juz_assignments')
+        .select('*, users(name)')
+        .inFilter('status', ['selesai', 'disetujui'])
+        .order('completed_at', ascending: false)
+        .limit(5);
+        
+    return (response as List).map((e) => e as Map<String, dynamic>).toList();
+  } catch (e) {
+    _logger.e('Error fetching recent activities: $e');
     return [];
   }
 });

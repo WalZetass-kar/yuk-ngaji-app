@@ -26,6 +26,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     final statsAsync = ref.watch(adminStatsProvider);
     final weeklyDataAsync = ref.watch(weeklyChartDataProvider);
     final currentPeriodeAsync = ref.watch(currentPeriodeProvider);
+    final recentActivitiesAsync = ref.watch(recentActivitiesProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -36,6 +37,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
             ref.invalidate(adminStatsProvider);
             ref.invalidate(weeklyChartDataProvider);
             ref.invalidate(currentPeriodeProvider);
+            ref.invalidate(recentActivitiesProvider);
           },
           child: CustomScrollView(
             slivers: [
@@ -43,7 +45,8 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
               _buildHeroSection(currentPeriodeAsync, statsAsync).animate().fade(duration: 400.ms, delay: 100.ms).slideY(begin: 0.1, end: 0),
               _buildQuickActions(context).animate().fade(duration: 400.ms, delay: 200.ms).slideY(begin: 0.1, end: 0),
               _buildQuickStats(statsAsync).animate().fade(duration: 400.ms, delay: 300.ms).slideY(begin: 0.1, end: 0),
-              _buildChartSection(weeklyDataAsync).animate().fade(duration: 400.ms, delay: 400.ms).slideY(begin: 0.1, end: 0),
+              _buildChartSection(statsAsync, weeklyDataAsync).animate().fade(duration: 400.ms, delay: 400.ms).slideY(begin: 0.1, end: 0),
+              _buildRecentActivities(recentActivitiesAsync).animate().fade(duration: 400.ms, delay: 500.ms).slideY(begin: 0.1, end: 0),
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           ),
@@ -347,28 +350,28 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
                   childAspectRatio: 1.5,
                   children: [
                     _StatCard(
-                      title: 'Upload Hari Ini',
-                      value: '${stats['today_uploads'] ?? 0}',
-                      icon: Icons.upload_file_outlined,
-                      color: AppColors.info,
-                    ),
-                    _StatCard(
                       title: 'Anggota Aktif',
                       value: '${stats['total'] ?? 0}',
                       icon: Icons.people_outline,
                       color: AppColors.primary,
                     ),
                     _StatCard(
-                      title: 'Selesai',
+                      title: 'Juz Selesai',
                       value: '${stats['selesai'] ?? 0}',
                       icon: Icons.check_circle_outline,
                       color: AppColors.success,
                     ),
                     _StatCard(
-                      title: 'Belum Mengaji',
+                      title: 'Belum Selesai',
                       value: '${stats['belum_selesai'] ?? 0}',
                       icon: Icons.pending_actions_outlined,
                       color: AppColors.warning,
+                    ),
+                    _StatCard(
+                      title: 'Menunggu Verifikasi',
+                      value: '${stats['pending'] ?? 0}',
+                      icon: Icons.hourglass_empty_outlined,
+                      color: AppColors.info,
                     ),
                   ],
                 );
@@ -390,7 +393,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
     );
   }
 
-  Widget _buildChartSection(AsyncValue weeklyDataAsync) {
+  Widget _buildChartSection(AsyncValue statsAsync, AsyncValue weeklyDataAsync) {
     return SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,7 +401,70 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
             child: Text(
-              'Progress Mingguan',
+              'Distribusi Status',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: AppCard(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                height: 220,
+                child: statsAsync.when(
+                  data: (stats) {
+                    int selesai = stats['selesai'] ?? 0;
+                    int siap = stats['siap_mengaji'] ?? 0;
+                    int belumSiap = stats['belum_siap'] ?? 0;
+                    
+                    if (selesai == 0 && siap == 0 && belumSiap == 0) {
+                      return const _EmptyState(icon: Icons.pie_chart_outline, title: 'Belum ada data', subtitle: 'Data distribusi belum tersedia.');
+                    }
+                    
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: PieChart(
+                            PieChartData(
+                              sectionsSpace: 2,
+                              centerSpaceRadius: 40,
+                              sections: [
+                                if (selesai > 0) PieChartSectionData(color: AppColors.success, value: selesai.toDouble(), title: '$selesai', radius: 40, titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                                if (siap > 0) PieChartSectionData(color: AppColors.info, value: siap.toDouble(), title: '$siap', radius: 40, titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                                if (belumSiap > 0) PieChartSectionData(color: AppColors.warning, value: belumSiap.toDouble(), title: '$belumSiap', radius: 40, titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildLegendItem(color: AppColors.success, text: 'Selesai'),
+                            const SizedBox(height: 8),
+                            _buildLegendItem(color: AppColors.info, text: 'Siap Mengaji'),
+                            const SizedBox(height: 8),
+                            _buildLegendItem(color: AppColors.warning, text: 'Belum Siap'),
+                          ],
+                        )
+                      ],
+                    );
+                  },
+                  loading: () => AppShimmer.rectangular(width: double.infinity, height: 220, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                  error: (e, s) => const _EmptyState(icon: Icons.error_outline, title: 'Error', subtitle: 'Gagal memuat chart'),
+                ),
+              ),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
+            child: Text(
+              'Progress 7 Hari Terakhir',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 16,
@@ -415,46 +481,40 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
                 height: 220,
                 child: weeklyDataAsync.when(
                   data: (data) {
-                    if (data.isEmpty) {
-                      return const _EmptyState(
-                        icon: Icons.bar_chart_outlined,
-                        title: 'Belum ada data',
-                        subtitle: 'Data grafik mingguan belum tersedia saat ini.',
-                      );
+                    if (data.isEmpty) return const _EmptyState(icon: Icons.show_chart, title: 'Belum ada data', subtitle: 'Data progress belum tersedia.');
+                    
+                    List<FlSpot> spots = [];
+                    double maxY = 5;
+                    for (int i=0; i<data.length; i++) {
+                       double y = (data[i]['count'] as num).toDouble();
+                       if (y > maxY) maxY = y;
+                       spots.add(FlSpot(i.toDouble(), y));
                     }
-                    return BarChart(
-                      BarChartData(
-                        alignment: BarChartAlignment.spaceAround,
-                        maxY: (data.map((e) => ((e['selesai'] as num?) ?? 0) + ((e['belum_selesai'] as num?) ?? 0)).fold(0.0, (a, b) => a > (b as double) ? a : b)).toDouble() + 5,
-                        barTouchData: BarTouchData(
-                          touchTooltipData: BarTouchTooltipData(
-                            getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                              String label = rodIndex == 0 ? 'Selesai' : 'Belum Selesai';
-                              return BarTooltipItem(
-                                '$label\n${rod.toY.toInt()}',
-                                const TextStyle(fontFamily: 'Poppins', color: Colors.white, fontWeight: FontWeight.bold),
-                              );
-                            }
-                          ),
-                        ),
+                    
+                    return LineChart(
+                      LineChartData(
+                        gridData: const FlGridData(show: true, drawVerticalLine: false),
                         titlesData: FlTitlesData(
                           show: true,
+                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                           bottomTitles: AxisTitles(
                             sideTitles: SideTitles(
                               showTitles: true,
                               getTitlesWidget: (value, meta) {
-                                final idx = value.toInt();
-                                if (idx < data.length) {
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 8.0),
-                                    child: Text(
-                                      'M${data[idx]['week']}',
-                                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
-                                    ),
-                                  );
+                                int idx = value.toInt();
+                                if (idx >= 0 && idx < data.length) {
+                                  final dateParts = data[idx]['date'].toString().split('-');
+                                  if (dateParts.length == 3) {
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: 8.0),
+                                      child: Text('${dateParts[2]}/${dateParts[1]}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
+                                    );
+                                  }
                                 }
-                                return const Text('');
+                                return const SizedBox();
                               },
+                              reservedSize: 30,
                             ),
                           ),
                           leftTitles: AxisTitles(
@@ -469,53 +529,150 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
                               },
                             ),
                           ),
-                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                         ),
                         borderData: FlBorderData(show: false),
-                        gridData: FlGridData(
-                          show: true,
-                          drawVerticalLine: false,
-                          horizontalInterval: 10,
-                          getDrawingHorizontalLine: (value) => const FlLine(
-                            color: AppColors.divider,
-                            strokeWidth: 1,
-                            dashArray: [5, 5],
+                        minX: 0,
+                        maxX: (data.length - 1).toDouble(),
+                        minY: 0,
+                        maxY: maxY + 2,
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: spots,
+                            isCurved: true,
+                            color: AppColors.primary,
+                            barWidth: 3,
+                            isStrokeCapRound: true,
+                            dotData: const FlDotData(show: true),
+                            belowBarData: BarAreaData(show: true, color: AppColors.primary.withValues(alpha: 0.2)),
                           ),
-                        ),
-                        barGroups: data.asMap().entries.map((entry) {
-                          final selesai = (entry.value['selesai'] as num?)?.toDouble() ?? 0;
-                          final belumSelesai = (entry.value['belum_selesai'] as num?)?.toDouble() ?? 0;
-                          return BarChartGroupData(
-                            x: entry.key,
-                            barRods: [
-                              BarChartRodData(
-                                toY: selesai,
-                                color: AppColors.success,
-                                width: 12,
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                              ),
-                              BarChartRodData(
-                                toY: belumSelesai,
-                                color: AppColors.warning,
-                                width: 12,
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                              ),
-                            ],
-                          );
-                        }).toList(),
+                        ],
                       ),
                     );
                   },
                   loading: () => AppShimmer.rectangular(width: double.infinity, height: 220, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  error: (_, __) => const _EmptyState(
-                    icon: Icons.error_outline,
-                    title: 'Gagal memuat',
-                    subtitle: 'Terjadi kesalahan saat memuat grafik.',
-                  ),
+                  error: (e, s) => const _EmptyState(icon: Icons.error_outline, title: 'Error', subtitle: 'Gagal memuat progress'),
                 ),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildLegendItem({required Color color, required String text}) {
+    return Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          text,
+          style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppColors.textPrimary),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildRecentActivities(AsyncValue<List<Map<String, dynamic>>> recentActivitiesAsync) {
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
+            child: Text(
+              'Aktivitas Terbaru',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          recentActivitiesAsync.when(
+            data: (activities) {
+              if (activities.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: AppCard(
+                    padding: EdgeInsets.all(16),
+                    child: _EmptyState(icon: Icons.history, title: 'Belum ada aktivitas', subtitle: 'Belum ada data aktivitas terbaru.'),
+                  ),
+                );
+              }
+              
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: activities.length,
+                itemBuilder: (context, index) {
+                  final item = activities[index];
+                  final userName = item['users']?['name'] ?? 'Seseorang';
+                  final juzNum = item['juz_number'];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.success.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.check, color: AppColors.success, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '$userName menyelesaikan Juz $juzNum',
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Baru saja', // TODO: Format completed_at to real time ago
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+            loading: () => ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: 3,
+              itemBuilder: (_, __) => Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: AppShimmer.rectangular(width: double.infinity, height: 64, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              ),
+            ),
+            error: (_, __) => const SizedBox.shrink(),
           ),
         ],
       ),
