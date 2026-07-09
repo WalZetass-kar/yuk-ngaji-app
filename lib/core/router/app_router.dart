@@ -24,6 +24,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       if (location == '/splash') {
         if (isAuthenticated) {
+          authService.checkPendingRegistration();
           return _getHomeRoute(userRole);
         }
         return '/login';
@@ -34,6 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       if (isAuthenticated && (location == '/login' || location == '/register')) {
+        authService.checkPendingRegistration();
         return _getHomeRoute(userRole);
       }
 

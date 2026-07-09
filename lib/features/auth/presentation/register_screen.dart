@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yuk_ngaji/core/constants/app_colors.dart';
 import 'package:yuk_ngaji/core/services/auth_service.dart';
 
@@ -83,6 +84,42 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     } catch (e) {
       setState(() {
         _errorMessage = e.toString().replaceAll('Exception: ', '');
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleGoogleRegister() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_superCodeController.text.trim().toLowerCase() != 'yukngajilp3i') {
+      setState(() {
+        _errorMessage = 'Kode Super tidak valid!';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('pending_reg_nim', _nimController.text.trim());
+      await prefs.setString('pending_reg_prodi', _tipeAnggota == 'Mahasiswa' ? _selectedProdi : _prodiController.text.trim());
+      await prefs.setString('pending_reg_tipe', _tipeAnggota);
+
+      final authService = ref.read(authServiceProvider);
+      await authService.signInWithGoogle();
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Gagal mendaftar dengan Google';
       });
     } finally {
       if (mounted) {
@@ -384,6 +421,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: OutlinedButton.icon(
+                    onPressed: _isLoading ? null : _handleGoogleRegister,
+                    icon: Image.network(
+                      'https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg',
+                      height: 24,
+                    ),
+                    label: const Text(
+                      'Daftar dengan Google',
+                      style: TextStyle(fontFamily: 'Poppins', 
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      side: BorderSide(color: Colors.grey.shade300),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 40),

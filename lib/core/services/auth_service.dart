@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yuk_ngaji/core/constants/app_constants.dart';
 import 'package:yuk_ngaji/core/models/user_model.dart';
 import 'package:logger/logger.dart';
@@ -216,5 +217,35 @@ class AuthService {
     }
 
     return true;
+  }
+
+  Future<void> checkPendingRegistration() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nim = prefs.getString('pending_reg_nim');
+      if (nim != null && currentUser != null) {
+        final prodi = prefs.getString('pending_reg_prodi') ?? '';
+        final tipe = prefs.getString('pending_reg_tipe') ?? 'Mahasiswa';
+        
+        await _client.from('users').upsert({
+          'id': currentUser!.id,
+          'email': currentUser!.email,
+          'full_name': currentUser!.userMetadata?['full_name'] ?? '',
+          'nim': nim,
+          'department': prodi,
+          'prodi': prodi,
+          'tipe_anggota': tipe,
+          'role': UserRole.user.value,
+        });
+        
+        await updateProfile(department: prodi); // save to metadata too
+
+        await prefs.remove('pending_reg_nim');
+        await prefs.remove('pending_reg_prodi');
+        await prefs.remove('pending_reg_tipe');
+      }
+    } catch (e) {
+      _logger.e('Failed to process pending registration: $e');
+    }
   }
 }
