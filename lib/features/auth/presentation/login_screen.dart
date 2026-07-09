@@ -55,6 +55,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         });
       }
     }
+  }
+
   Future<void> _handleGoogleLogin() async {
     setState(() {
       _isLoading = true;
