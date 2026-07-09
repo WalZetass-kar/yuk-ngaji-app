@@ -74,6 +74,19 @@ class AuthService {
     }
   }
 
+  Future<bool> signInWithGoogle() async {
+    try {
+      final response = await _client.auth.signInWithOAuth(
+        OAuthProvider.google,
+      );
+      _logger.d('Google sign in initiated');
+      return response;
+    } catch (e) {
+      _logger.e('Google sign in error: $e');
+      rethrow;
+    }
+  }
+
   Future<AuthResponse> signUp({
     required String email,
     required String password,

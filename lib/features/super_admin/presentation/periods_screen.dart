@@ -85,6 +85,48 @@ class _PeriodsScreenState extends ConsumerState<PeriodsScreen> {
     );
   }
 
+  Future<void> _confirmDeletePeriod(Period period) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus Periode', style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.bold)),
+        content: Text('Apakah Anda yakin ingin menghapus periode "${period.name}"?', style: const TextStyle(fontFamily: 'Poppins')),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal', style: TextStyle(fontFamily: 'Poppins', color: AppColors.textSecondary)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.danger,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Hapus', style: TextStyle(fontFamily: 'Poppins', color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      try {
+        await ref.read(superAdminProvider.notifier).deletePeriod(period.id);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Periode berhasil dihapus'), backgroundColor: AppColors.success),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Gagal menghapus periode: $e'), backgroundColor: AppColors.danger),
+          );
+        }
+      }
+    }
+  }
+
   Widget _buildPeriodCard(Period period) {
     final dateFormat = DateFormat('dd MMM yyyy');
     Color statusColor;
@@ -161,6 +203,13 @@ class _PeriodsScreenState extends ConsumerState<PeriodsScreen> {
                       color: statusColor,
                     ),
                   ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () => _confirmDeletePeriod(period),
                 ),
               ],
             ),

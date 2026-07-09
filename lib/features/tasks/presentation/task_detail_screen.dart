@@ -151,8 +151,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     );
   }
 
-  Future<void> _submitTask(WeekAssignment task) async {
-    if (task.status == 'selesai') return;
+  Future<void> _updateStatus(WeekAssignment task, String status) async {
+    if (task.status == status) return;
 
     setState(() {
       _isUploading = true;
@@ -160,8 +160,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     });
 
     try {
-      // Mocking an upload progress sequence for better UX
-      if (_selectedImage != null) {
+      if (_selectedImage != null && status == 'selesai') {
         for (int i = 1; i <= 10; i++) {
           await Future.delayed(const Duration(milliseconds: 150));
           if (mounted) {
@@ -175,7 +174,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       final client = Supabase.instance.client;
       await client
           .from('juz_assignments')
-          .update({'status': 'selesai'})
+          .update({'status': status})
           .eq('id', task.id);
 
       if (mounted) {
@@ -184,17 +183,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           id: task.id,
           weekNumber: task.weekNumber,
           juzNumber: task.juzNumber,
-          status: 'selesai',
+          status: status,
           startDate: task.startDate,
           endDate: task.endDate,
           adminNote: task.adminNote,
           proofUrl: task.proofUrl,
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Alhamdulillah, tugas berhasil diselesaikan!',
-              style: TextStyle(fontFamily: 'Poppins'),
+              status == 'selesai' ? 'Alhamdulillah, tugas berhasil diselesaikan!' : 'Status berhasil diperbarui!',
+              style: const TextStyle(fontFamily: 'Poppins'),
             ),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
@@ -350,38 +349,75 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
             _buildUploadSection(isCompleted).animate().fade(delay: 350.ms),
             const SizedBox(height: 32),
             if (!isCompleted)
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: _isUploading ? null : () => _submitTask(task),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: _isUploading
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.5,
-                          ),
-                        )
-                      : const Text(
-                          'Tandai Sudah Selesai',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+              Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: _isUploading ? null : () => _updateStatus(task, 'siap_mengaji'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.warning,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                ),
-              ).animate().fade(delay: 400.ms).slideY(begin: 0.2, end: 0),
+                        elevation: 0,
+                      ),
+                      child: _isUploading
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.5,
+                              ),
+                            )
+                          : const Text(
+                              'Saya Siap Mengaji',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
+                  ).animate().fade(delay: 400.ms).slideY(begin: 0.2, end: 0),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: _isUploading ? null : () => _updateStatus(task, 'selesai'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: _isUploading
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.5,
+                              ),
+                            )
+                          : const Text(
+                              'Saya Sudah Selesai Mengaji',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
+                  ).animate().fade(delay: 450.ms).slideY(begin: 0.2, end: 0),
+                ],
+              ),
             const SizedBox(height: 32),
           ],
         ),

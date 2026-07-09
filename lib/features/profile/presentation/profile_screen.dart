@@ -35,9 +35,12 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
               userAsync.when(
-                data: (user) => AppCard(
-                  padding: const EdgeInsets.all(20),
+                data: (user) => SizedBox(
+                  width: double.infinity,
+                  child: AppCard(
+                    padding: const EdgeInsets.all(20),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Container(
                         width: 80,
@@ -97,6 +100,7 @@ class ProfileScreen extends ConsumerWidget {
                       ],
                     ],
                   ),
+                ),
                 ),
                 loading: () => const SizedBox(
                   height: 180,

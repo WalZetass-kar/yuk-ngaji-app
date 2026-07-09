@@ -291,7 +291,7 @@ class _UserDashboardState extends ConsumerState<UserDashboard> {
                       color: AppColors.warningLight,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text("🔥", style: TextStyle(fontSize: 20)),
+                    child: const Icon(Icons.local_fire_department, color: Colors.orange, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
