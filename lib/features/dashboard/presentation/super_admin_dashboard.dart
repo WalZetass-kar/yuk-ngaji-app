@@ -4,7 +4,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yuk_ngaji/core/constants/app_colors.dart';
 import 'package:yuk_ngaji/core/widgets/app_card.dart';
-import 'package:yuk_ngaji/core/widgets/loading_widget.dart';
+import 'package:yuk_ngaji/core/widgets/app_shimmer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:yuk_ngaji/features/dashboard/providers/dashboard_provider.dart';
 import 'package:yuk_ngaji/features/super_admin/presentation/juz_assignment_screen.dart';
 import 'package:yuk_ngaji/features/super_admin/presentation/member_form_screen.dart';
@@ -38,11 +39,11 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
           },
           child: CustomScrollView(
             slivers: [
-              _buildHeader(),
-              _buildHeroSection(currentPeriodeAsync, statsAsync),
-              _buildQuickActions(context),
-              _buildQuickStats(statsAsync),
-              _buildChartSection(weeklyDataAsync),
+              _buildHeader().animate().fade(duration: 400.ms).slideY(begin: 0.1, end: 0),
+              _buildHeroSection(currentPeriodeAsync, statsAsync).animate().fade(duration: 400.ms, delay: 100.ms).slideY(begin: 0.1, end: 0),
+              _buildQuickActions(context).animate().fade(duration: 400.ms, delay: 200.ms).slideY(begin: 0.1, end: 0),
+              _buildQuickStats(statsAsync).animate().fade(duration: 400.ms, delay: 300.ms).slideY(begin: 0.1, end: 0),
+              _buildChartSection(weeklyDataAsync).animate().fade(duration: 400.ms, delay: 400.ms).slideY(begin: 0.1, end: 0),
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           ),
@@ -241,14 +242,14 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
                         ],
                       );
                     },
-                    loading: () => const ShimmerLoading(width: double.infinity, height: 40, borderRadius: 8),
+                    loading: () => AppShimmer.rectangular(width: double.infinity, height: 40, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
                     error: (_, __) => const SizedBox.shrink(),
                   ),
                 ],
               ),
             );
           },
-          loading: () => const ShimmerLoading(width: double.infinity, height: 130, borderRadius: 16),
+          loading: () => AppShimmer.rectangular(width: double.infinity, height: 130, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
           error: (_, __) => const SizedBox.shrink(),
         ),
       ),
@@ -379,7 +380,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.5,
-                children: List.generate(4, (_) => const ShimmerLoading(width: double.infinity, height: double.infinity, borderRadius: 16)),
+                children: List.generate(4, (_) => AppShimmer.rectangular(width: double.infinity, height: double.infinity, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)))),
               ),
               error: (_, __) => const SizedBox.shrink(),
             ),
@@ -506,7 +507,7 @@ class _SuperAdminDashboardState extends ConsumerState<SuperAdminDashboard> {
                       ),
                     );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+                  loading: () => AppShimmer.rectangular(width: double.infinity, height: 220, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   error: (_, __) => const _EmptyState(
                     icon: Icons.error_outline,
                     title: 'Gagal memuat',

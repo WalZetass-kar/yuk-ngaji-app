@@ -7,7 +7,7 @@ import 'package:yuk_ngaji/core/widgets/status_badge.dart';
 import 'package:yuk_ngaji/core/widgets/empty_state.dart';
 import 'package:yuk_ngaji/features/tasks/providers/task_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:yuk_ngaji/core/widgets/app_shimmer.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class TasksScreen extends ConsumerWidget {
@@ -196,57 +196,41 @@ class TasksScreen extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       itemCount: 5,
       itemBuilder: (context, index) {
-        return Shimmer.fromColors(
-          baseColor: AppColors.shimmerBase,
-          highlightColor: AppColors.shimmerHighlight,
-          child: AppCard(
-            padding: const EdgeInsets.all(16),
-            margin: const EdgeInsets.only(bottom: 16),
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+        return AppCard(
+          padding: const EdgeInsets.all(16),
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Row(
+            children: [
+              AppShimmer.rectangular(
+                width: 56,
+                height: 56,
+                shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppShimmer.rectangular(
+                      width: 120,
+                      height: 20,
+                      shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    ),
+                    const SizedBox(height: 8),
+                    AppShimmer.rectangular(
+                      width: 180,
+                      height: 14,
+                      shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 120,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 180,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 60,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              AppShimmer.rectangular(
+                width: 60,
+                height: 24,
+                shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ],
           ),
         );
       },

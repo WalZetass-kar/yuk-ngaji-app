@@ -8,6 +8,8 @@ import 'package:yuk_ngaji/features/profile/providers/profile_provider.dart';
 import 'package:yuk_ngaji/features/profile/presentation/edit_profile_screen.dart';
 import 'package:yuk_ngaji/features/notifications/presentation/notification_history_screen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:yuk_ngaji/core/widgets/app_shimmer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -100,11 +102,12 @@ class ProfileScreen extends ConsumerWidget {
                       ],
                     ],
                   ),
+                ).animate().fade(duration: 400.ms).slideY(begin: 0.1, end: 0),
                 ),
-                ),
-                loading: () => const SizedBox(
+                loading: () => AppShimmer.rectangular(
+                  width: double.infinity,
                   height: 180,
-                  child: Center(child: CircularProgressIndicator()),
+                  shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 error: (_, __) => const SizedBox.shrink(),
               ),
@@ -232,10 +235,11 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                   ],
-                ),
-                loading: () => const SizedBox(
+                ).animate().fade(duration: 400.ms, delay: 100.ms).slideY(begin: 0.1, end: 0),
+                loading: () => AppShimmer.rectangular(
+                  width: double.infinity,
                   height: 80,
-                  child: Center(child: CircularProgressIndicator()),
+                  shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 error: (_, __) => const SizedBox.shrink(),
               ),
@@ -284,7 +288,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-              ),
+              ).animate().fade(duration: 400.ms, delay: 400.ms).slideY(begin: 0.1, end: 0),
               const SizedBox(height: 20),
             ],
           ),
@@ -480,7 +484,7 @@ class _MenuItem extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ).animate().fade(duration: 400.ms, delay: 200.ms).slideX(begin: 0.1, end: 0);
   }
 }
 

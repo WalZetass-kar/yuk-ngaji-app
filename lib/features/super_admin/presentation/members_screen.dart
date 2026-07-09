@@ -11,7 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:csv/csv.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-
+import 'package:yuk_ngaji/core/widgets/app_shimmer.dart';
 class MembersScreen extends ConsumerStatefulWidget {
   const MembersScreen({super.key});
 
@@ -312,22 +312,21 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           ),
           child: Row(
             children: [
-              Container(width: 56, height: 56, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey.shade200)),
+              const AppShimmer.circular(width: 56, height: 56),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(width: 150, height: 16, color: Colors.grey.shade200),
+                    AppShimmer.rectangular(width: 150, height: 16, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
                     const SizedBox(height: 8),
-                    Container(width: 100, height: 12, color: Colors.grey.shade200),
+                    AppShimmer.rectangular(width: 100, height: 12, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
                   ],
                 ),
               ),
             ],
           ),
-        ).animate(onPlay: (controller) => controller.repeat())
-         .shimmer(duration: 1200.ms, color: Colors.white.withValues(alpha: 0.6));
+        );
       },
     );
   }

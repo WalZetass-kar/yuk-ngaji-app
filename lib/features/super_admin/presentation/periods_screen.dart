@@ -4,6 +4,8 @@ import 'package:yuk_ngaji/core/constants/app_colors.dart';
 import 'package:yuk_ngaji/features/super_admin/providers/super_admin_provider.dart';
 import 'package:yuk_ngaji/features/super_admin/presentation/period_form_screen.dart';
 import 'package:intl/intl.dart';
+import 'package:yuk_ngaji/core/widgets/app_shimmer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class PeriodsScreen extends ConsumerStatefulWidget {
   const PeriodsScreen({super.key});
@@ -37,9 +39,7 @@ class _PeriodsScreenState extends ConsumerState<PeriodsScreen> {
         elevation: 0,
       ),
       body: adminState.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            )
+          ? _buildSkeletonLoader()
           : adminState.periods.isEmpty
               ? _buildEmptyState()
               : _buildPeriodList(adminState.periods),
@@ -80,7 +80,7 @@ class _PeriodsScreenState extends ConsumerState<PeriodsScreen> {
       itemCount: periods.length,
       itemBuilder: (context, index) {
         final period = periods[index];
-        return _buildPeriodCard(period);
+        return _buildPeriodCard(period).animate().fadeIn(delay: (index * 50).ms).slideX();
       },
     );
   }
@@ -255,6 +255,39 @@ class _PeriodsScreenState extends ConsumerState<PeriodsScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSkeletonLoader() {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: 4,
+      itemBuilder: (context, index) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AppShimmer.rectangular(width: 120, height: 20, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
+                  AppShimmer.rectangular(width: 60, height: 24, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                ],
+              ),
+              const SizedBox(height: 12),
+              AppShimmer.rectangular(width: double.infinity, height: 16, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
+              const SizedBox(height: 8),
+              AppShimmer.rectangular(width: 150, height: 16, shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
+            ],
+          ),
+        );
+      },
     );
   }
 }

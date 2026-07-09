@@ -11,6 +11,8 @@ import 'package:yuk_ngaji/core/widgets/status_badge.dart';
 import 'package:yuk_ngaji/core/services/auth_service.dart';
 import 'package:yuk_ngaji/core/models/user_model.dart';
 import 'package:yuk_ngaji/core/models/models.dart';
+import 'package:yuk_ngaji/core/widgets/app_shimmer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:yuk_ngaji/features/dashboard/providers/dashboard_provider.dart';
 import 'package:yuk_ngaji/features/notifications/providers/notification_provider.dart';
 import 'package:yuk_ngaji/features/notifications/presentation/notification_history_screen.dart';
@@ -118,23 +120,23 @@ class _UserDashboardState extends ConsumerState<UserDashboard> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
-              child: _buildHeroSection(user, periodeAsync),
+              child: _buildHeroSection(user, periodeAsync).animate().fade(duration: 400.ms).slideY(begin: 0.1, end: 0),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
             SliverToBoxAdapter(
-              child: _buildCurrentTaskCard(weekAsync, user),
+              child: _buildCurrentTaskCard(weekAsync, user).animate().fade(duration: 400.ms, delay: 100.ms).slideY(begin: 0.1, end: 0),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
             SliverToBoxAdapter(
-              child: _buildGamificationSnippet(statsAsync),
+              child: _buildGamificationSnippet(statsAsync).animate().fade(duration: 400.ms, delay: 200.ms).slideY(begin: 0.1, end: 0),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
             SliverToBoxAdapter(
-              child: _buildRecentAnnouncements(announcement),
+              child: _buildRecentAnnouncements(announcement).animate().fade(duration: 400.ms, delay: 300.ms).slideY(begin: 0.1, end: 0),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
             SliverToBoxAdapter(
-              child: _buildActivityHistory(assignmentsAsync),
+              child: _buildActivityHistory(assignmentsAsync).animate().fade(duration: 400.ms, delay: 400.ms).slideY(begin: 0.1, end: 0),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 40)),
           ],
@@ -674,16 +676,10 @@ class _UserDashboardState extends ConsumerState<UserDashboard> {
   }
 
   Widget _buildSkeleton({required double height, required double borderRadius}) {
-    return Shimmer.fromColors(
-      baseColor: AppColors.shimmerBase,
-      highlightColor: AppColors.shimmerHighlight,
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
-      ),
+    return AppShimmer.rectangular(
+      width: double.infinity,
+      height: height,
+      shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(borderRadius)),
     );
   }
 }

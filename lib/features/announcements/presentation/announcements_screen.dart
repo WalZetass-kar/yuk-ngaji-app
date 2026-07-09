@@ -6,6 +6,8 @@ import 'package:yuk_ngaji/core/widgets/empty_state.dart';
 import 'package:yuk_ngaji/core/models/models.dart';
 import 'package:yuk_ngaji/features/announcements/providers/announcements_provider.dart';
 import 'package:intl/intl.dart';
+import 'package:yuk_ngaji/core/widgets/app_shimmer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class AnnouncementsScreen extends ConsumerWidget {
   const AnnouncementsScreen({super.key});
@@ -48,11 +50,20 @@ class AnnouncementsScreen extends ConsumerWidget {
                     itemCount: announcements.length,
                     itemBuilder: (context, index) {
                       final item = announcements[index];
-                      return _AnnouncementCard(item: item);
+                      return _AnnouncementCard(item: item).animate().fadeIn(delay: (index * 50).ms).slideY(begin: 0.1, end: 0);
                     },
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: 4,
+                  itemBuilder: (context, index) => AppShimmer.rectangular(
+                    width: double.infinity,
+                    height: 80,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                ),
                 error: (_, __) => const EmptyState(
                   icon: Icons.error_outline,
                   title: 'Gagal memuat pengumuman',
