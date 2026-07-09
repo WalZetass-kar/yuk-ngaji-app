@@ -10,6 +10,8 @@ import 'package:yuk_ngaji/features/home/presentation/home_screen.dart';
 import 'package:yuk_ngaji/features/tasks/presentation/task_detail_screen.dart';
 import 'package:yuk_ngaji/features/profile/presentation/edit_profile_screen.dart';
 import 'package:yuk_ngaji/features/notifications/presentation/notification_history_screen.dart';
+import 'package:yuk_ngaji/features/search/presentation/global_search_screen.dart';
+import 'package:yuk_ngaji/features/leaderboard/presentation/leaderboard_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authService = ref.watch(authServiceProvider);
@@ -143,6 +145,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/pengaturan',
             name: 'settings',
             builder: (context, state) => const SizedBox.shrink(),
+          ),
+          GoRoute(
+            path: '/search',
+            name: 'globalSearch',
+            builder: (context, state) => const GlobalSearchScreen(),
+          ),
+          GoRoute(
+            path: '/leaderboard',
+            name: 'leaderboard',
+            builder: (context, state) => const LeaderboardScreen(),
           ),
         ],
       ),

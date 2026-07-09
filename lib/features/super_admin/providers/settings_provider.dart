@@ -11,6 +11,9 @@ class AppSettings {
   final String metodePembagian;
   final String statusUpload;
   final String namaOrganisasi;
+  final String alamatOrganisasi;
+  final String websiteOrganisasi;
+  final String logoUrl;
   final String templateNotifikasi;
 
   const AppSettings({
@@ -19,6 +22,9 @@ class AppSettings {
     required this.metodePembagian,
     required this.statusUpload,
     required this.namaOrganisasi,
+    required this.alamatOrganisasi,
+    required this.websiteOrganisasi,
+    required this.logoUrl,
     required this.templateNotifikasi,
   });
 }
@@ -32,6 +38,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     metodePembagian: prefs.getString('metodePembagian') ?? 'Otomatis',
     statusUpload: prefs.getString('statusUpload') ?? 'Wajib',
     namaOrganisasi: prefs.getString('namaOrganisasi') ?? 'Politeknik LP3I Pekanbaru',
+    alamatOrganisasi: prefs.getString('alamatOrganisasi') ?? '',
+    websiteOrganisasi: prefs.getString('websiteOrganisasi') ?? '',
+    logoUrl: prefs.getString('logoUrl') ?? '',
     templateNotifikasi: prefs.getString('templateNotifikasi') ?? 'Assalamualaikum, jadwal ngaji minggu ini sudah tersedia.',
   ));
 
@@ -41,6 +50,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     await prefs.setString('metodePembagian', newSettings.metodePembagian);
     await prefs.setString('statusUpload', newSettings.statusUpload);
     await prefs.setString('namaOrganisasi', newSettings.namaOrganisasi);
+    await prefs.setString('alamatOrganisasi', newSettings.alamatOrganisasi);
+    await prefs.setString('websiteOrganisasi', newSettings.websiteOrganisasi);
+    await prefs.setString('logoUrl', newSettings.logoUrl);
     await prefs.setString('templateNotifikasi', newSettings.templateNotifikasi);
     state = newSettings;
   }

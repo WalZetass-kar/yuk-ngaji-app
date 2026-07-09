@@ -5,14 +5,14 @@ import 'package:yuk_ngaji/core/constants/app_constants.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get lightTheme {
+  static ThemeData lightTheme(Color primaryColor) {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
+        seedColor: primaryColor,
         brightness: Brightness.light,
-        primary: AppColors.primary,
+        primary: primaryColor,
         onPrimary: AppColors.textOnPrimary,
         secondary: AppColors.secondary,
         onSecondary: AppColors.textOnPrimary,
@@ -28,7 +28,7 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         elevation: 0,
         centerTitle: true,
-        backgroundColor: AppColors.primary,
+        backgroundColor: primaryColor,
         foregroundColor: AppColors.textOnPrimary,
         titleTextStyle: TextStyle(fontFamily: 'Poppins', 
           fontSize: 18,
@@ -41,7 +41,7 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.background,
-        selectedItemColor: AppColors.bottomNavActive,
+        selectedItemColor: primaryColor,
         unselectedItemColor: AppColors.bottomNavInactive,
         type: BottomNavigationBarType.fixed,
         elevation: 8,
@@ -67,7 +67,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: primaryColor,
           foregroundColor: AppColors.textOnPrimary,
           minimumSize: const Size(double.infinity, AppConstants.defaultButtonHeight),
           shape: RoundedRectangleBorder(
@@ -86,12 +86,12 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: primaryColor,
           minimumSize: const Size(double.infinity, AppConstants.defaultButtonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
           ),
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
+          side: BorderSide(color: primaryColor, width: 1.5),
           padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.defaultPadding,
             vertical: AppConstants.smallPadding,
@@ -104,7 +104,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: primaryColor,
           minimumSize: const Size(0, AppConstants.defaultButtonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
@@ -132,7 +132,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: BorderSide(color: primaryColor, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
@@ -208,16 +208,16 @@ class AppTheme {
           ),
         ),
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.primary,
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primaryColor,
         foregroundColor: AppColors.textOnPrimary,
         elevation: 4,
-        shape: CircleBorder(),
+        shape: const CircleBorder(),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.primary,
+        labelColor: primaryColor,
         unselectedLabelColor: AppColors.textSecondary,
-        indicatorColor: AppColors.primary,
+        indicatorColor: primaryColor,
         labelStyle: TextStyle(fontFamily: 'Poppins', 
           fontSize: 14,
           fontWeight: FontWeight.w600,
@@ -230,14 +230,14 @@ class AppTheme {
     );
   }
 
-  static ThemeData get darkTheme {
+  static ThemeData darkTheme(Color primaryColor) {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
+        seedColor: primaryColor,
         brightness: Brightness.dark,
-        primary: AppColors.secondaryLight,
+        primary: primaryColor,
         onPrimary: AppColors.textPrimary,
         secondary: AppColors.secondaryLight,
         onSecondary: AppColors.textPrimary,

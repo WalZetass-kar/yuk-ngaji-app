@@ -18,11 +18,18 @@ class PeriodFormScreen extends ConsumerStatefulWidget {
 class _PeriodFormScreenState extends ConsumerState<PeriodFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
+  late TextEditingController _participantCountController;
+  late TextEditingController _targetJuzController;
   DateTime? _startDate;
   DateTime? _endDate;
   String _status = 'upcoming';
   bool _isLoading = false;
   String _metodePembagian = 'Otomatis';
+  List<String> _activeDays = [];
+  String _color = '#1B5E20';
+
+  final List<String> _daysOfWeek = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  final List<String> _colors = ['#1B5E20', '#4CAF50', '#2196F3', '#F44336', '#FF9800', '#9C27B0'];
 
   bool get isEditing => widget.period != null;
 
@@ -32,14 +39,25 @@ class _PeriodFormScreenState extends ConsumerState<PeriodFormScreen> {
     _nameController = TextEditingController(
       text: widget.period?.name ?? '',
     );
+    _participantCountController = TextEditingController(
+      text: widget.period?.participantCount.toString() ?? '0',
+    );
+    _targetJuzController = TextEditingController(
+      text: widget.period?.targetJuz.toString() ?? '30',
+    );
     _startDate = widget.period?.startDate;
     _endDate = widget.period?.endDate;
     _status = widget.period?.status ?? 'upcoming';
+    _metodePembagian = widget.period?.divisionMethod ?? 'Otomatis';
+    _activeDays = widget.period?.activeDays ?? [];
+    _color = widget.period?.color ?? '#1B5E20';
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _participantCountController.dispose();
+    _targetJuzController.dispose();
     super.dispose();
   }
 
@@ -96,9 +114,38 @@ class _PeriodFormScreenState extends ConsumerState<PeriodFormScreen> {
                     onTap: () => _selectDate(isStart: false),
                   ),
                   const SizedBox(height: 16),
+                  _buildTextField(
+                    controller: _participantCountController,
+                    label: 'Jumlah Peserta',
+                    icon: Icons.people,
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) return 'Field tidak boleh kosong';
+                      if (int.tryParse(value) == null) return 'Harus berupa angka';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTextField(
+                    controller: _targetJuzController,
+                    label: 'Target Juz',
+                    icon: Icons.book,
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) return 'Field tidak boleh kosong';
+                      if (int.tryParse(value) == null) return 'Harus berupa angka';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
                   _buildStatusDropdown(),
                 ],
               ),
+              const SizedBox(height: 16),
+              _buildActiveDaysSection(),
+              const SizedBox(height: 16),
+              _buildColorPickerSection(),
+              const SizedBox(height: 16),
               _buildMetodePembagianSection(),
               const SizedBox(height: 24),
               SizedBox(
@@ -160,6 +207,7 @@ class _PeriodFormScreenState extends ConsumerState<PeriodFormScreen> {
     required IconData icon,
     String? Function(String?)? validator,
     int maxLines = 1,
+    TextInputType keyboardType = TextInputType.text,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,6 +224,7 @@ class _PeriodFormScreenState extends ConsumerState<PeriodFormScreen> {
         TextFormField(
           controller: controller,
           maxLines: maxLines,
+          keyboardType: keyboardType,
           validator: validator,
           decoration: InputDecoration(
             prefixIcon: Icon(icon, color: AppColors.textSecondary),
@@ -376,6 +425,121 @@ class _PeriodFormScreenState extends ConsumerState<PeriodFormScreen> {
     );
   }
 
+  Widget _buildActiveDaysSection() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Hari Aktif',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _daysOfWeek.map((day) {
+              final isSelected = _activeDays.contains(day);
+              return FilterChip(
+                label: Text(
+                  day,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+                selected: isSelected,
+                selectedColor: AppColors.primary,
+                onSelected: (selected) {
+                  setState(() {
+                    if (selected) {
+                      _activeDays.add(day);
+                    } else {
+                      _activeDays.remove(day);
+                    }
+                  });
+                },
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildColorPickerSection() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Warna Periode',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: _colors.map((c) {
+              final isSelected = _color == c;
+              final colorValue = Color(int.parse(c.replaceAll('#', '0xff')));
+              return GestureDetector(
+                onTap: () => setState(() => _color = c),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: colorValue,
+                    shape: BoxShape.circle,
+                    border: isSelected
+                        ? Border.all(color: AppColors.textPrimary, width: 3)
+                        : null,
+                  ),
+                  child: isSelected
+                      ? const Icon(Icons.check, color: Colors.white, size: 20)
+                      : null,
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _selectDate({required bool isStart}) async {
     final picked = await showDatePicker(
       context: context,
@@ -429,12 +593,28 @@ class _PeriodFormScreenState extends ConsumerState<PeriodFormScreen> {
       return;
     }
 
+    String calculatedStatus = _status;
+    final now = DateTime.now();
+    // Implementasi fungsi periode aktif otomatis
+    if (now.isAfter(_startDate!) && now.isBefore(_endDate!.add(const Duration(days: 1)))) {
+      calculatedStatus = 'active';
+    } else if (now.isAfter(_endDate!.add(const Duration(days: 1)))) {
+      calculatedStatus = 'completed';
+    } else {
+      calculatedStatus = 'upcoming';
+    }
+
     final period = Period(
       id: isEditing ? widget.period!.id : const Uuid().v4(),
       name: _nameController.text,
       startDate: _startDate!,
       endDate: _endDate!,
-      status: _status,
+      status: calculatedStatus,
+      participantCount: int.tryParse(_participantCountController.text) ?? 0,
+      targetJuz: int.tryParse(_targetJuzController.text) ?? 30,
+      activeDays: _activeDays,
+      color: _color,
+      divisionMethod: _metodePembagian,
     );
 
     setState(() { _isLoading = true; });

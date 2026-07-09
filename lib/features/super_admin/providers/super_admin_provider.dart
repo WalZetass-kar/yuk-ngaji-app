@@ -10,6 +10,11 @@ class Period {
   final DateTime startDate;
   final DateTime endDate;
   final String status;
+  final int participantCount;
+  final int targetJuz;
+  final List<String> activeDays;
+  final String color;
+  final String divisionMethod;
 
   const Period({
     required this.id,
@@ -17,6 +22,11 @@ class Period {
     required this.startDate,
     required this.endDate,
     required this.status,
+    this.participantCount = 0,
+    this.targetJuz = 30,
+    this.activeDays = const [],
+    this.color = '#1B5E20',
+    this.divisionMethod = 'Otomatis',
   });
 
   Period copyWith({
@@ -25,6 +35,11 @@ class Period {
     DateTime? startDate,
     DateTime? endDate,
     String? status,
+    int? participantCount,
+    int? targetJuz,
+    List<String>? activeDays,
+    String? color,
+    String? divisionMethod,
   }) {
     return Period(
       id: id ?? this.id,
@@ -32,6 +47,11 @@ class Period {
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       status: status ?? this.status,
+      participantCount: participantCount ?? this.participantCount,
+      targetJuz: targetJuz ?? this.targetJuz,
+      activeDays: activeDays ?? this.activeDays,
+      color: color ?? this.color,
+      divisionMethod: divisionMethod ?? this.divisionMethod,
     );
   }
 }
@@ -131,6 +151,7 @@ class JuzAssignment {
 class SuperAdminState {
   final List<Period> periods;
   final List<SuperAdminMember> members;
+  final List<SuperAdminMember> admins;
   final List<JuzAssignment> juzAssignments;
   final bool isLoading;
   final String? error;
@@ -142,6 +163,7 @@ class SuperAdminState {
   const SuperAdminState({
     this.periods = const [],
     this.members = const [],
+    this.admins = const [],
     this.juzAssignments = const [],
     this.isLoading = false,
     this.error,
@@ -154,6 +176,7 @@ class SuperAdminState {
   SuperAdminState copyWith({
     List<Period>? periods,
     List<SuperAdminMember>? members,
+    List<SuperAdminMember>? admins,
     List<JuzAssignment>? juzAssignments,
     bool? isLoading,
     String? error,
@@ -165,6 +188,7 @@ class SuperAdminState {
     return SuperAdminState(
       periods: periods ?? this.periods,
       members: members ?? this.members,
+      admins: admins ?? this.admins,
       juzAssignments: juzAssignments ?? this.juzAssignments,
       isLoading: isLoading ?? this.isLoading,
       error: error,
@@ -210,6 +234,11 @@ class SuperAdminNotifier extends StateNotifier<SuperAdminState> {
           startDate: DateTime.parse(json['start_date'] as String),
           endDate: DateTime.parse(json['end_date'] as String),
           status: json['status'] as String,
+          participantCount: json['participant_count'] as int? ?? 0,
+          targetJuz: json['target_juz'] as int? ?? 30,
+          activeDays: (json['active_days'] as List?)?.map((e) => e.toString()).toList() ?? [],
+          color: json['color'] as String? ?? '#1B5E20',
+          divisionMethod: json['division_method'] as String? ?? 'Otomatis',
         );
       }).toList();
       state = state.copyWith(periods: loadedPeriods, isLoading: false);
@@ -246,6 +275,38 @@ class SuperAdminNotifier extends StateNotifier<SuperAdminState> {
       state = state.copyWith(members: loadedMembers, isLoading: false, error: null);
     } catch (e) {
       _logger.e('Error fetching members: $e');
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
+  }
+
+  Future<void> loadAdmins() async {
+    state = state.copyWith(isLoading: true);
+    try {
+      final client = Supabase.instance.client;
+      final response = await client
+          .from('users')
+          .select()
+          .inFilter('role', ['admin', 'super_admin'])
+          .order('full_name');
+
+      final loadedAdmins = (response as List).map((json) {
+        return SuperAdminMember(
+          id: json['id'] as String,
+          name: json['full_name'] as String? ?? 'Tanpa Nama',
+          nim: json['nim'] as String? ?? '-',
+          prodi: json['prodi'] as String? ?? '-',
+          kelas: json['kelas'] as String? ?? '-',
+          kelompok: json['kelompok'] as String? ?? '-',
+          status: json['status'] as String? ?? 'Aktif',
+          email: json['email'] as String?,
+          phone: json['phone_number'] as String?,
+          tipeAnggota: json['role'] as String?, // using role as tipeAnggota for admin view
+        );
+      }).toList();
+
+      state = state.copyWith(admins: loadedAdmins, isLoading: false, error: null);
+    } catch (e) {
+      _logger.e('Error fetching admins: $e');
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -309,6 +370,11 @@ class SuperAdminNotifier extends StateNotifier<SuperAdminState> {
         'start_date': period.startDate.toIso8601String(),
         'end_date': period.endDate.toIso8601String(),
         'status': period.status,
+        'participant_count': period.participantCount,
+        'target_juz': period.targetJuz,
+        'active_days': period.activeDays,
+        'color': period.color,
+        'division_method': period.divisionMethod,
       });
       loadPeriods();
     } catch (e) {
@@ -325,6 +391,11 @@ class SuperAdminNotifier extends StateNotifier<SuperAdminState> {
         'start_date': updated.startDate.toIso8601String(),
         'end_date': updated.endDate.toIso8601String(),
         'status': updated.status,
+        'participant_count': updated.participantCount,
+        'target_juz': updated.targetJuz,
+        'active_days': updated.activeDays,
+        'color': updated.color,
+        'division_method': updated.divisionMethod,
       }).eq('id', id);
       loadPeriods();
     } catch (e) {
@@ -380,7 +451,7 @@ class SuperAdminNotifier extends StateNotifier<SuperAdminState> {
         'kelas': admin.kelas,
         'kelompok': admin.kelompok,
         'status': admin.status,
-        'role': 'super_admin'
+        'role': admin.tipeAnggota ?? 'admin'
       });
     } catch (e) {
       _logger.e('Error adding admin: $e');

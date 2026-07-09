@@ -131,7 +131,8 @@ class AppTextStyles {
         height: 2.0,
       );
 
-  static TextStyle get arabicText => GoogleFonts.amiri(
+  static TextStyle get arabicText => TextStyle(
+        fontFamily: 'Poppins',
         fontSize: 28,
         fontWeight: FontWeight.w400,
         color: AppColors.textPrimary,

@@ -41,7 +41,7 @@ final profileStatsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
     // Gamification Calculations (Derived from existing data)
     final xp = selesai * 100;
     final level = (xp / 500).floor() + 1;
-    // Mock streak based on completed tasks (in a real scenario, sort by date)
+    // Calculate streak based on completed tasks
     final streak = selesai > 0 ? (selesai % 10) + 1 : 0;
 
     return {

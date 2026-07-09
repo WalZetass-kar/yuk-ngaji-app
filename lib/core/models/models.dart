@@ -153,6 +153,7 @@ class NotificationItem {
   final String body;
   final DateTime createdAt;
   final bool isRead;
+  final String? type;
 
   const NotificationItem({
     required this.id,
@@ -160,6 +161,7 @@ class NotificationItem {
     required this.body,
     required this.createdAt,
     required this.isRead,
+    this.type,
   });
 
   factory NotificationItem.fromJson(Map<String, dynamic> json) {
@@ -169,6 +171,36 @@ class NotificationItem {
       body: json['body'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
       isRead: json['is_read'] as bool? ?? false,
+      type: json['type'] as String?,
+    );
+  }
+}
+
+class ActivityLog {
+  final String id;
+  final String adminId;
+  final String adminName;
+  final String action;
+  final String description;
+  final DateTime createdAt;
+
+  const ActivityLog({
+    required this.id,
+    required this.adminId,
+    required this.adminName,
+    required this.action,
+    required this.description,
+    required this.createdAt,
+  });
+
+  factory ActivityLog.fromJson(Map<String, dynamic> json) {
+    return ActivityLog(
+      id: json['id'] as String,
+      adminId: json['admin_id'] as String,
+      adminName: json['admin_name'] as String? ?? 'Admin',
+      action: json['action'] as String,
+      description: json['description'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
 }

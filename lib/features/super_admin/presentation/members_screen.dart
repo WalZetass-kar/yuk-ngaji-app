@@ -25,7 +25,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
   bool _isSelectionMode = false;
 
   String _prodiFilter = 'Semua';
-  String _periodeFilter = 'Periode 1';
+  String _periodeFilter = 'Semua';
 
   @override
   void initState() {
@@ -219,7 +219,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
     final groups = ['Semua'] + state.members.map((m) => m.kelompok).toSet().toList();
     final prodis = ['Semua'] + state.members.map((m) => m.prodi).where((p) => p.isNotEmpty && p != '-').toSet().toList();
     final statuses = ['Semua', 'Aktif', 'Nonaktif'];
-    final periodes = ['Periode 1', 'Periode 2', 'Periode 3']; // Mock periodes
+    final periodes = ['Semua'] + state.periods.map((p) => p.name).toList();
 
     return Container(
       color: AppColors.surface,
@@ -386,8 +386,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
   Widget _buildMemberCard(SuperAdminMember member) {
     final isSelected = _selectedMemberIds.contains(member.id);
     
-    // Mock progress calculation for UI demonstration
-    double progress = member.status == 'Aktif' ? 0.85 : 0.3;
+    double progress = 0.0;
 
     return Dismissible(
       key: Key(member.id),

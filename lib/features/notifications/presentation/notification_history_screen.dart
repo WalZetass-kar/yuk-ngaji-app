@@ -76,6 +76,40 @@ class _NotificationItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    IconData getIcon() {
+      if (item.type == 'juz_completed' || item.title.toLowerCase().contains('selesai')) {
+        return Icons.verified;
+      }
+      if (item.type == 'proof_uploaded' || item.title.toLowerCase().contains('bukti')) {
+        return Icons.upload_file;
+      }
+      if (item.type == 'announcement' || item.title.toLowerCase().contains('pengumuman')) {
+        return Icons.campaign;
+      }
+      if (item.type == 'reminder' || item.title.toLowerCase().contains('pengingat')) {
+        return Icons.alarm;
+      }
+      return item.isRead
+          ? Icons.notifications_none_outlined
+          : Icons.notifications_active_outlined;
+    }
+
+    Color getIconColor() {
+      if (item.type == 'juz_completed' || item.title.toLowerCase().contains('selesai')) {
+        return Colors.green;
+      }
+      if (item.type == 'proof_uploaded' || item.title.toLowerCase().contains('bukti')) {
+        return Colors.blue;
+      }
+      if (item.type == 'announcement' || item.title.toLowerCase().contains('pengumuman')) {
+        return Colors.orange;
+      }
+      if (item.type == 'reminder' || item.title.toLowerCase().contains('pengingat')) {
+        return Colors.red;
+      }
+      return item.isRead ? AppColors.textHint : AppColors.primary;
+    }
+
     return AppCard(
       padding: const EdgeInsets.all(14),
       margin: const EdgeInsets.only(bottom: 10),
@@ -90,14 +124,12 @@ class _NotificationItemWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: item.isRead
                   ? AppColors.surface
-                  : AppColors.primary.withValues(alpha: 0.1),
+                  : getIconColor().withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
-              item.isRead
-                  ? Icons.notifications_none_outlined
-                  : Icons.notifications_active_outlined,
-              color: item.isRead ? AppColors.textHint : AppColors.primary,
+              getIcon(),
+              color: item.isRead ? AppColors.textHint : getIconColor(),
               size: 20,
             ),
           ),
@@ -140,8 +172,8 @@ class _NotificationItemWidget extends StatelessWidget {
             Container(
               width: 8,
               height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
+              decoration: BoxDecoration(
+                color: getIconColor(),
                 shape: BoxShape.circle,
               ),
             ),

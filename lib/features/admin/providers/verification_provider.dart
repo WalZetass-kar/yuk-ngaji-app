@@ -24,26 +24,28 @@ class VerificationNotifier extends StateNotifier<AsyncValue<List<VerificationIte
   Future<void> fetchQueue() async {
     state = const AsyncValue.loading();
     try {
-      // Simulate network delay
-      await Future.delayed(const Duration(seconds: 1));
+      final client = Supabase.instance.client;
+      // Note: Assumes a join with users and tasks tables or just using juz_assignments.
+      // We will pull from juz_assignments where status is Menunggu Verifikasi
+      final response = await client.from('juz_assignments').select('''
+        id,
+        juz_number,
+        status,
+        proof_image_url,
+        updated_at,
+        users!inner(full_name)
+      ''').eq('status', 'Menunggu Verifikasi');
       
-      // Mock data
-      final data = [
-        VerificationItem(
-          id: '1',
-          memberName: 'Ahmad Syafii',
-          juz: 'Juz 30',
-          proofImageUrl: 'https://images.unsplash.com/photo-1606558230557-4b77ed2bf0cb?q=80&w=200&auto=format&fit=crop', // Al-Quran image mock
-          submittedAt: DateTime.now().subtract(const Duration(hours: 1)),
-        ),
-        VerificationItem(
-          id: '2',
-          memberName: 'Budi Santoso',
-          juz: 'Juz 1',
-          proofImageUrl: 'https://images.unsplash.com/photo-1596482181463-54848386dece?q=80&w=200&auto=format&fit=crop', // Islamic pattern mock
-          submittedAt: DateTime.now().subtract(const Duration(minutes: 30)),
-        ),
-      ];
+      final data = (response as List).map((json) {
+        return VerificationItem(
+          id: json['id'].toString(), // id in juz_assignments
+          memberName: json['users']['full_name'] as String? ?? 'Tanpa Nama',
+          juz: 'Juz ${json['juz_number']}',
+          proofImageUrl: json['proof_image_url'] as String? ?? '', 
+          submittedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at']) : DateTime.now(),
+        );
+      }).toList();
+
       state = AsyncValue.data(data);
     } catch (e, st) {
       state = AsyncValue.error(e, st);
@@ -51,22 +53,39 @@ class VerificationNotifier extends StateNotifier<AsyncValue<List<VerificationIte
   }
 
   Future<void> approve(String id) async {
-    // Simulate API call
-    await Future.delayed(const Duration(milliseconds: 500));
-    if (state.hasValue) {
-      state = AsyncValue.data(
-        state.value!.where((item) => item.id != id).toList(),
-      );
+    try {
+      final client = Supabase.instance.client;
+      await client.from('juz_assignments').update({
+        'status': 'Selesai',
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', id);
+      
+      if (state.hasValue) {
+        state = AsyncValue.data(
+          state.value!.where((item) => item.id != id).toList(),
+        );
+      }
+    } catch (e) {
+      // Handle error
     }
   }
 
   Future<void> reject(String id, String reason) async {
-    // Simulate API call
-    await Future.delayed(const Duration(milliseconds: 500));
-    if (state.hasValue) {
-      state = AsyncValue.data(
-        state.value!.where((item) => item.id != id).toList(),
-      );
+    try {
+      final client = Supabase.instance.client;
+      await client.from('juz_assignments').update({
+        'status': 'Ditolak',
+        'rejection_reason': reason, // Make sure rejection_reason column exists or ignore this field
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', id);
+
+      if (state.hasValue) {
+        state = AsyncValue.data(
+          state.value!.where((item) => item.id != id).toList(),
+        );
+      }
+    } catch (e) {
+      // Handle error
     }
   }
 }

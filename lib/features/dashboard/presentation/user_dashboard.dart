@@ -192,34 +192,63 @@ class _UserDashboardState extends ConsumerState<UserDashboard> {
                 builder: (context, ref, child) {
                   final unreadCount = ref.watch(unreadNotificationCountProvider);
                   final showBadge = (unreadCount.value ?? 0) > 0;
-                  return GestureDetector(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationHistoryScreen())),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            color: Colors.white24,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.notifications_none, color: Colors.white, size: 24),
-                        ),
-                        if (showBadge)
-                          Positioned(
-                            right: -2,
-                            top: -2,
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: const BoxDecoration(color: AppColors.danger, shape: BoxShape.circle),
-                              child: Text(
-                                (unreadCount.value ?? 0) > 99 ? '99+' : '${unreadCount.value ?? 0}',
-                                style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                       GestureDetector(
+                         onTap: () => context.push('/search'),
+                         child: Container(
+                           padding: const EdgeInsets.all(10),
+                           decoration: const BoxDecoration(
+                             color: Colors.white24,
+                             shape: BoxShape.circle,
+                           ),
+                           child: const Icon(Icons.search, color: Colors.white, size: 24),
+                         ),
+                       ),
+                       const SizedBox(width: 8),
+                       GestureDetector(
+                         onTap: () => context.push('/leaderboard'),
+                         child: Container(
+                           padding: const EdgeInsets.all(10),
+                           decoration: const BoxDecoration(
+                             color: Colors.white24,
+                             shape: BoxShape.circle,
+                           ),
+                           child: const Icon(Icons.leaderboard, color: Colors.white, size: 24),
+                         ),
+                       ),
+                       const SizedBox(width: 8),
+                       GestureDetector(
+                         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationHistoryScreen())),
+                         child: Stack(
+                           clipBehavior: Clip.none,
+                           children: [
+                             Container(
+                               padding: const EdgeInsets.all(10),
+                               decoration: const BoxDecoration(
+                                 color: Colors.white24,
+                                 shape: BoxShape.circle,
+                               ),
+                               child: const Icon(Icons.notifications_none, color: Colors.white, size: 24),
+                             ),
+                             if (showBadge)
+                               Positioned(
+                                 right: -2,
+                                 top: -2,
+                                 child: Container(
+                                   padding: const EdgeInsets.all(4),
+                                   decoration: const BoxDecoration(color: AppColors.danger, shape: BoxShape.circle),
+                                   child: Text(
+                                     (unreadCount.value ?? 0) > 99 ? '99+' : '${unreadCount.value ?? 0}',
+                                     style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                                   ),
+                                 ),
+                               ),
+                           ],
+                         ),
+                       ),
+                    ],
                   );
                 },
               ),
