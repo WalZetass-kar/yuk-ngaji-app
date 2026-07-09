@@ -141,14 +141,14 @@ final adminMemberListProvider = FutureProvider<List<Map<String, dynamic>>>((ref)
   }
 });
 
-final announcementsProvider = StreamProvider<List<Announcement>>((ref) {
+final announcementsProvider = FutureProvider<List<Announcement>>((ref) async {
   final client = Supabase.instance.client;
-  return client
+  final response = await client
       .from('announcements')
-      .stream(primaryKey: ['id'])
+      .select()
       .order('created_at', ascending: false)
-      .limit(10)
-      .map((list) => list.map((json) => Announcement.fromJson(json)).toList());
+      .limit(10);
+  return response.map((json) => Announcement.fromJson(json)).toList();
 });
 
 final latestAnnouncementProvider = Provider<Announcement?>((ref) {
